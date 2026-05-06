@@ -1,0 +1,40 @@
+#!/bin/bash
+
+# omarchy:summary=Enable, disable, or toggle the internal laptop keyboard
+# omarchy:args=[on|off|toggle]
+
+RUNTIME_FLAG="${XDG_RUNTIME_DIR:-/tmp}/omarchy-keyboard-disabled"
+
+device="$(omarchy-hw-keyboard-internal)"
+
+if [[ -z $device ]]; then
+  echo "No internal laptop keyboard found" >&2
+  exit 1
+fi
+
+external_present() {
+  compgen -G "/dev/input/by-id/*-event-kbd" >/dev/null
+}
+
+enable() {
+  hyprctl keyword "device[$device]:enabled" true >/dev/null
+  rm -f "$RUNTIME_FLAG"
+  omarchy-swayosd-client --custom-icon input-keyboard-symbolic --custom-message "Keyboard enabled"
+}
+
+disable() {
+  if ! external_present; then
+    omarchy-swayosd-client --custom-icon input-keyboard-symbolic --custom-message "No external keyboard detected"
+    echo "Refusing to disable internal keyboard: no external keyboard detected" >&2
+    exit 1
+  fi
+  hyprctl keyword "device[$device]:enabled" false >/dev/null
+  : > "$RUNTIME_FLAG"
+  omarchy-swayosd-client --custom-icon input-keyboard-symbolic --custom-message "Keyboard disabled"
+}
+
+case "${1:-toggle}" in
+  on) enable ;;
+  off) disable ;;
+  toggle) if [[ -f $RUNTIME_FLAG ]]; then enable; else disable; fi ;;
+esac

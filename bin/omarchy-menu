@@ -209,11 +209,16 @@ show_hardware_menu() {
     options="$options\n󰆽  Touchscreen"
   fi
 
+  if omarchy-hw-keyboard-internal >/dev/null; then
+    options="$options\n󰌌  Keyboard"
+  fi
+
   case $(menu "Toggle" "$options") in
   *Laptop*) omarchy-hyprland-monitor-internal toggle ;;
   *Mirror*) omarchy-hyprland-monitor-internal-mirror toggle;;
   *Touchpad*) omarchy-toggle-touchpad ;;
   *Touchscreen*) omarchy-toggle-touchscreen ;;
+  *Keyboard*) omarchy-toggle-keyboard ;;
   *"Hybrid GPU"*) present_terminal omarchy-toggle-hybrid-gpu ;;
   *) back_to show_trigger_menu ;;
   esac
